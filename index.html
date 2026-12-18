@@ -119,7 +119,6 @@
     }
     .btn-primary { background: linear-gradient(135deg, #ff6a00, #ff9900); color: #fff; }
     .btn-danger { background: rgba(239, 68, 68, 0.25); color: #ff8a8a; border: 1px solid rgba(239, 68, 68, 0.5); }
-    .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; }
 
     .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
     .tab-btn {
@@ -241,8 +240,8 @@
 
   <script>
     // --- Admin Access Config ---
-    const ADMIN_PIN = '2026'; // İstəsən dəyiş
-    const ADMIN_KEY_PARAM = 'baku2026'; // URL: ?admin=baku2026
+    const ADMIN_PIN = '2026';
+    const ADMIN_KEY_PARAM = 'baku2026';
     const ADMIN_STORAGE_KEY = 'baku3d_admin_unlocked';
 
     let isAdmin = false;
@@ -262,7 +261,6 @@
       }
     })();
 
-    // 5 tap on top bar opens PIN modal
     let tapCount = 0;
     let tapTimer = null;
     document.getElementById('top-bar').addEventListener('click', () => {
@@ -278,12 +276,10 @@
       }
     });
 
-    // Keyboard shortcut: Ctrl + Shift + A
     window.addEventListener('keydown', e => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
-        if (isAdmin) {
-          setAdminState(false);
-        } else {
+        if (isAdmin) setAdminState(false);
+        else {
           document.getElementById('admin-pin-input').value = '';
           document.getElementById('pin-modal').classList.add('open');
         }
@@ -309,7 +305,6 @@
     let editPlatform = 'ig';
     let editingId = null;
 
-    // Color Picker UI
     const cp = document.getElementById('color-picker');
     COLORS.forEach((c, idx) => {
       const d = document.createElement('div');
@@ -323,7 +318,6 @@
       cp.appendChild(d);
     });
 
-    // Three.js Setup
     const container = document.getElementById('canvas-container');
     const labelsContainer = document.getElementById('labels-container');
     const scene = new THREE.Scene();
@@ -347,13 +341,11 @@
     controls.maxDistance = 85;
     controls.autoRotateSpeed = 0.7;
 
-    // Lights
     scene.add(new THREE.AmbientLight(0x88aaff, 0.55));
     const moonLight = new THREE.DirectionalLight(0xcce0ff, 0.8);
     moonLight.position.set(25, 45, 20);
     scene.add(moonLight);
 
-    // Ground & Grid Roads
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(140, 140),
       new THREE.MeshStandardMaterial({ color: 0x162b1f, roughness: 0.9 })
@@ -379,7 +371,6 @@
       }
     });
 
-    // Glowing Street Lamps
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a2f3d });
     const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd266 });
     const glowMat = new THREE.MeshBasicMaterial({ color: 0xffcc44, transparent: true, opacity: 0.18, side: THREE.DoubleSide });
@@ -397,7 +388,6 @@
       });
     });
 
-    // Central Plaza
     const plaza = new THREE.Mesh(
       new THREE.BoxGeometry(20, 0.15, 20),
       new THREE.MeshStandardMaterial({ color: 0x2a3147, roughness: 0.7 })
@@ -405,7 +395,6 @@
     plaza.position.set(0, 0.075, 0);
     scene.add(plaza);
 
-    // Centerpiece 1: Qız Qalası
     const maidenGroup = new THREE.Group();
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0xc2a57a, roughness: 0.85 });
     const towerCyl = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, 7.2, 18), stoneMat);
@@ -421,7 +410,6 @@
     maidenGroup.position.set(-4.5, 0.15, 3.5);
     scene.add(maidenGroup);
 
-    // Centerpiece 2: Alov Qüllələri
     const flameMats = [];
     function createFlameTower(x, z, height, rotY, scaleX) {
       const g = new THREE.Group();
@@ -446,7 +434,6 @@
     createFlameTower(6.2, 0.8, 15.2, -0.5, 1.05);
     createFlameTower(0.8, -4.8, 13.8, 0.9, 1.0);
 
-    // Rain Particles
     let rainEnabled = true;
     const rainCount = 900;
     const rainGeo = new THREE.BufferGeometry();
@@ -461,7 +448,6 @@
     const rainSystem = new THREE.Points(rainGeo, rainMat);
     scene.add(rainSystem);
 
-    // Houses Storage & Grid Slots
     const slots = [];
     for (let gx = -30; gx <= 30; gx += 6) {
       for (let gz = -30; gz <= 30; gz += 6) {
