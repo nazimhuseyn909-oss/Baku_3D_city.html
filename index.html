@@ -18,10 +18,30 @@
       display: flex; align-items: center; gap: 10px;
       background: rgba(10, 15, 35, 0.78); backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.14); padding: 8px 18px; border-radius: 999px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); cursor: pointer; user-select: none;
     }
     .top-bar h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; background: linear-gradient(90deg, #ff7b00, #ffd000, #00d2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .badge-count { font-size: 12px; font-weight: 700; background: rgba(255, 123, 0, 0.22); color: #ffb366; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255, 123, 0, 0.4); }
+    .admin-tag {
+      display: none; font-size: 11px; font-weight: 800;
+      background: rgba(34, 197, 94, 0.2); color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.45); padding: 2px 8px; border-radius: 999px;
+    }
+    body.is-admin .admin-tag { display: inline-flex; }
+
+    /* Left Admin Plus Button (Only visible for Admin) */
+    #btn-open-add {
+      position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 12;
+      width: 54px; height: 54px; border-radius: 16px;
+      border: 1px solid #ffb84d;
+      background: linear-gradient(135deg, #ff6a00, #ff9900);
+      color: #fff; font-size: 28px; font-weight: 800; cursor: pointer;
+      display: none; align-items: center; justify-content: center;
+      box-shadow: 0 10px 26px rgba(255, 106, 0, 0.45);
+      transition: transform 0.15s;
+    }
+    #btn-open-add:active { transform: translateY(-50%) scale(0.92); }
+    body.is-admin #btn-open-add { display: flex; }
 
     /* Right Control Rail */
     .controls-rail {
@@ -35,7 +55,6 @@
       box-shadow: 0 6px 20px rgba(0,0,0,0.4); transition: transform 0.15s, background 0.2s;
     }
     .rail-btn:active { transform: scale(0.92); }
-    .rail-btn.primary { background: linear-gradient(135deg, #ff6a00, #ff9900); border-color: #ffb84d; font-weight: 800; }
     .rail-btn.active { background: rgba(0, 180, 255, 0.35); border-color: #00c8ff; }
 
     /* Exit Record Mode Corner Tap */
@@ -53,10 +72,11 @@
       border: 1px solid rgba(110, 180, 255, 0.55);
       padding: 4px 10px 4px 6px; border-radius: 999px;
       font-size: 12px; font-weight: 700; white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.5); pointer-events: auto; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5); pointer-events: none;
       transition: transform 0.12s;
     }
-    .user-label:hover { transform: translate(-50%, -100%) scale(1.08); z-index: 99; }
+    body.is-admin .user-label { pointer-events: auto; cursor: pointer; }
+    body.is-admin .user-label:hover { transform: translate(-50%, -100%) scale(1.08); z-index: 99; }
     .user-label svg { width: 14px; height: 14px; flex-shrink: 0; }
 
     /* Modals */
@@ -73,7 +93,7 @@
     .modal h2 { font-size: 17px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
     .close-x { background: none; border: none; color: #9aa7c7; font-size: 20px; cursor: pointer; }
     label { display: block; font-size: 12px; color: #aab6d3; margin: 10px 0 5px; font-weight: 600; }
-    input[type="text"], select, textarea {
+    input[type="text"], input[type="password"], select, textarea {
       width: 100%; background: #090e22; border: 1px solid rgba(255,255,255,0.16);
       color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
     }
@@ -109,7 +129,8 @@
     .tab-btn.active { background: #1e2d66; color: #fff; border-color: #4d88ff; }
 
     body.record-mode .top-bar,
-    body.record-mode .controls-rail { display: none; }
+    body.record-mode .controls-rail,
+    body.record-mode #btn-open-add { display: none; }
     body.record-mode #exit-record { display: flex; }
   </style>
 </head>
@@ -118,19 +139,34 @@
   <div id="canvas-container"></div>
   <div id="labels-container"></div>
 
-  <div class="top-bar">
+  <div class="top-bar" id="top-bar" title="Admin girişi üçün 5 dəfə toxun">
     <h1>Baku 3D City</h1>
     <span class="badge-count" id="house-count">0 ev</span>
+    <span class="admin-tag">ADMIN</span>
   </div>
 
+  <!-- Solda yalnız admində görünən narıncı + düyməsi -->
+  <button id="btn-open-add" title="Ev / Toplu Əlavə Et">＋</button>
+
   <div class="controls-rail">
-    <button class="rail-btn primary" id="btn-open-add" title="Ev / Toplu Əlavə Et">＋</button>
     <button class="rail-btn active" id="btn-rain" title="Yağış">🌧️</button>
     <button class="rail-btn" id="btn-autorotate" title="Avto-Kamera">🔄</button>
     <button class="rail-btn" id="btn-record" title="Çəkiliş Modu">🎥</button>
   </div>
 
   <button id="exit-record" title="Çəkiliş modundan çıx">✕</button>
+
+  <!-- Admin PIN Modal -->
+  <div class="modal-backdrop" id="pin-modal">
+    <div class="modal">
+      <h2>Admin Girişi <button class="close-x" onclick="closeModal('pin-modal')">✕</button></h2>
+      <label>PIN kod</label>
+      <input type="password" id="admin-pin-input" placeholder="PIN daxil et..." />
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="verifyAdminPin()">Daxil ol</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Add / Bulk Add Modal -->
   <div class="modal-backdrop" id="add-modal">
@@ -204,6 +240,66 @@
   </div>
 
   <script>
+    // --- Admin Access Config ---
+    const ADMIN_PIN = '2026'; // İstəsən dəyiş
+    const ADMIN_KEY_PARAM = 'baku2026'; // URL: ?admin=baku2026
+    const ADMIN_STORAGE_KEY = 'baku3d_admin_unlocked';
+
+    let isAdmin = false;
+    function setAdminState(state) {
+      isAdmin = state;
+      document.body.classList.toggle('is-admin', state);
+      if (state) localStorage.setItem(ADMIN_STORAGE_KEY, '1');
+      else localStorage.removeItem(ADMIN_STORAGE_KEY);
+    }
+
+    (function initAdmin() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === ADMIN_KEY_PARAM) {
+        setAdminState(true);
+      } else if (localStorage.getItem(ADMIN_STORAGE_KEY) === '1') {
+        setAdminState(true);
+      }
+    })();
+
+    // 5 tap on top bar opens PIN modal
+    let tapCount = 0;
+    let tapTimer = null;
+    document.getElementById('top-bar').addEventListener('click', () => {
+      if (isAdmin) return;
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1400);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        document.getElementById('admin-pin-input').value = '';
+        document.getElementById('pin-modal').classList.add('open');
+        setTimeout(() => document.getElementById('admin-pin-input').focus(), 50);
+      }
+    });
+
+    // Keyboard shortcut: Ctrl + Shift + A
+    window.addEventListener('keydown', e => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+        if (isAdmin) {
+          setAdminState(false);
+        } else {
+          document.getElementById('admin-pin-input').value = '';
+          document.getElementById('pin-modal').classList.add('open');
+        }
+      }
+    });
+
+    window.verifyAdminPin = function() {
+      const val = document.getElementById('admin-pin-input').value.trim();
+      if (val === ADMIN_PIN) {
+        setAdminState(true);
+        closeModal('pin-modal');
+      } else {
+        alert('PIN səhvdir');
+      }
+    };
+
     const IG_SVG = `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="#ff5fa2" stroke-width="2.4"/><circle cx="12" cy="12" r="4.5" stroke="#ffd24c" stroke-width="2.3"/><circle cx="17.5" cy="6.5" r="1.4" fill="#ff5fa2"/></svg>`;
     const TT_SVG = `<svg viewBox="0 0 24 24" fill="#ffffff"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`;
 
@@ -257,7 +353,7 @@
     moonLight.position.set(25, 45, 20);
     scene.add(moonLight);
 
-    // Ground & Grid Roads (Clean — No cars, no starter houses)
+    // Ground & Grid Roads
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(140, 140),
       new THREE.MeshStandardMaterial({ color: 0x162b1f, roughness: 0.9 })
@@ -309,25 +405,23 @@
     plaza.position.set(0, 0.075, 0);
     scene.add(plaza);
 
-    // Centerpiece 1: Qız Qalası (Maiden Tower)
+    // Centerpiece 1: Qız Qalası
     const maidenGroup = new THREE.Group();
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0xc2a57a, roughness: 0.85 });
     const towerCyl = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, 7.2, 18), stoneMat);
     towerCyl.position.y = 3.6;
     maidenGroup.add(towerCyl);
-    // Buttress fin
     const fin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.8, 2.4), stoneMat);
     fin.position.set(1.6, 3.4, 0.6);
     fin.rotation.y = -0.35;
     maidenGroup.add(fin);
-    // Top rim
     const rim = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.15, 0.7, 18), new THREE.MeshStandardMaterial({ color: 0xa88a60 }));
     rim.position.y = 7.3;
     maidenGroup.add(rim);
     maidenGroup.position.set(-4.5, 0.15, 3.5);
     scene.add(maidenGroup);
 
-    // Centerpiece 2: Alov Qüllələri (Flame Towers) with animated glow
+    // Centerpiece 2: Alov Qüllələri
     const flameMats = [];
     function createFlameTower(x, z, height, rotY, scaleX) {
       const g = new THREE.Group();
@@ -367,11 +461,11 @@
     const rainSystem = new THREE.Points(rainGeo, rainMat);
     scene.add(rainSystem);
 
-    // Houses Storage & Grid Slots (excluding central plaza)
+    // Houses Storage & Grid Slots
     const slots = [];
     for (let gx = -30; gx <= 30; gx += 6) {
       for (let gz = -30; gz <= 30; gz += 6) {
-        if (Math.abs(gx) <= 12 && Math.abs(gz) <= 12) continue; // Keep center clear for Maiden Tower & Flame Towers
+        if (Math.abs(gx) <= 12 && Math.abs(gz) <= 12) continue;
         if (gridLines.some(l => Math.abs(l - gx) < 2.5 || Math.abs(l - gz) < 2.5)) continue;
         slots.push({ x: gx, z: gz, used: false });
       }
@@ -434,7 +528,7 @@
       const label = document.createElement('div');
       label.className = 'user-label';
       label.innerHTML = `${h.platform === 'tt' ? TT_SVG : IG_SVG}<span>${escapeHtml(h.name)}</span>`;
-      label.onclick = () => openEditModal(h.id);
+      label.onclick = () => { if (isAdmin) openEditModal(h.id); };
       labelsContainer.appendChild(label);
 
       houseObjects.set(h.id, { group, label, height });
@@ -462,7 +556,6 @@
     function getFreeSlot() {
       const free = slots.filter(s => !s.used);
       if (free.length === 0) {
-        // Fallback random ring if all default slots are filled
         const angle = Math.random() * Math.PI * 2;
         const dist = 34 + Math.random() * 14;
         return { x: Math.cos(angle) * dist, z: Math.sin(angle) * dist, used: true };
@@ -493,6 +586,7 @@
     }
 
     window.addSingleHouse = function() {
+      if (!isAdmin) return;
       const raw = document.getElementById('single-name').value.trim();
       if (!raw) return;
       const slot = getFreeSlot();
@@ -513,6 +607,7 @@
     };
 
     window.addBulkHouses = function() {
+      if (!isAdmin) return;
       const lines = document.getElementById('bulk-text').value.split('\n').map(l => l.trim()).filter(Boolean);
       if (!lines.length) return;
       lines.forEach(line => {
@@ -536,6 +631,7 @@
     };
 
     window.openEditModal = function(id) {
+      if (!isAdmin) return;
       const h = houses.find(item => item.id === id);
       if (!h) return;
       editingId = id;
@@ -546,6 +642,7 @@
     };
 
     window.saveEditHouse = function() {
+      if (!isAdmin) return;
       const h = houses.find(item => item.id === editingId);
       if (!h) return;
       h.name = document.getElementById('edit-name').value.trim() || h.name;
@@ -555,12 +652,12 @@
     };
 
     window.deleteSelectedHouse = function() {
+      if (!isAdmin) return;
       houses = houses.filter(item => item.id !== editingId);
       rebuildAll();
       closeModal('edit-modal');
     };
 
-    // UI Helpers
     window.closeModal = id => document.getElementById(id).classList.remove('open');
     window.switchTab = tab => {
       document.getElementById('tab-single').classList.toggle('active', tab === 'single');
@@ -579,7 +676,10 @@
       document.getElementById('edit-plat-tt').classList.toggle('selected', p === 'tt');
     };
 
-    document.getElementById('btn-open-add').onclick = () => document.getElementById('add-modal').classList.add('open');
+    document.getElementById('btn-open-add').onclick = () => {
+      if (!isAdmin) return;
+      document.getElementById('add-modal').classList.add('open');
+    };
     document.getElementById('btn-rain').onclick = e => {
       rainEnabled = !rainEnabled;
       rainSystem.visible = rainEnabled;
@@ -592,13 +692,11 @@
     document.getElementById('btn-record').onclick = () => document.body.classList.add('record-mode');
     document.getElementById('exit-record').onclick = () => document.body.classList.remove('record-mode');
 
-    // Animation Loop
     const tempV = new THREE.Vector3();
     function animate(time) {
       requestAnimationFrame(animate);
       controls.update();
 
-      // Flame Towers gentle pulse
       const t = time * 0.002;
       flameMats.forEach((mat, i) => {
         const hue = 0.03 + 0.04 * Math.sin(t + i * 1.4);
@@ -606,7 +704,6 @@
         mat.emissiveIntensity = 0.55 + 0.35 * Math.sin(t * 1.3 + i);
       });
 
-      // Rain fall
       if (rainEnabled) {
         const pos = rainGeo.attributes.position.array;
         for (let i = 0; i < rainCount; i++) {
@@ -618,7 +715,6 @@
 
       renderer.render(scene, camera);
 
-      // Update floating HTML labels
       houseObjects.forEach(({ group, label, height }) => {
         tempV.set(group.position.x, height, group.position.z);
         tempV.project(camera);
@@ -644,4 +740,4 @@
     animate(0);
   </script>
 </body>
-      </html>
+</html>
