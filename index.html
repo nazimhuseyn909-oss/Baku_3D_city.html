@@ -15,7 +15,7 @@
     .top-bar {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10;
       display: flex; align-items: center; gap: 10px;
-      background: rgba(15, 25, 50, 0.72); backdrop-filter: blur(10px);
+      background: rgba(15, 25, 50, 0.78); backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.25); padding: 8px 18px; border-radius: 999px;
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25); cursor: pointer; user-select: none;
     }
@@ -31,7 +31,7 @@
     .search-bar {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 12;
       display: flex; align-items: center; gap: 8px; width: min(92vw, 390px);
-      background: rgba(15, 25, 50, 0.78); backdrop-filter: blur(12px);
+      background: rgba(15, 25, 50, 0.82); backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.28); padding: 6px 8px 6px 14px; border-radius: 999px;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     }
@@ -39,7 +39,7 @@
       flex: 1; min-width: 0; background: transparent; border: none; color: #fff;
       font-size: 14px; outline: none;
     }
-    .search-bar input::placeholder { color: rgba(255,255,255,0.7); }
+    .search-bar input::placeholder { color: rgba(255,255,255,0.72); }
     .search-bar button {
       padding: 8px 16px; border-radius: 999px; border: none; cursor: pointer;
       background: linear-gradient(135deg, #ff7b00, #ffb700); color: #fff; font-weight: 800; font-size: 13px;
@@ -47,7 +47,7 @@
     .focus-chip {
       position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 12;
       display: none; align-items: center; gap: 8px;
-      background: rgba(15, 25, 50, 0.78); border: 1px solid rgba(255, 208, 0, 0.65);
+      background: rgba(15, 25, 50, 0.82); border: 1px solid rgba(255, 208, 0, 0.65);
       color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .focus-chip.active { display: inline-flex; }
@@ -69,7 +69,13 @@
     #btn-export-json {
       width: 54px; height: 42px; border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.28);
-      background: rgba(16, 23, 51, 0.85); color: #ffd000;
+      background: rgba(16, 23, 51, 0.88); color: #ffd000;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    #btn-admin-logout {
+      width: 54px; height: 42px; border-radius: 12px;
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      background: rgba(127, 29, 29, 0.88); color: #fecaca;
       font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
@@ -79,7 +85,7 @@
     }
     .rail-btn {
       width: 48px; height: 48px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 25, 50, 0.72); color: #fff; font-size: 20px; cursor: pointer;
+      background: rgba(15, 25, 50, 0.78); color: #fff; font-size: 20px; cursor: pointer;
       display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px);
       box-shadow: 0 6px 20px rgba(0,0,0,0.25);
     }
@@ -176,6 +182,7 @@
   <div class="admin-left-rail">
     <button id="btn-open-add" title="Ev / Toplu Əlavə Et">＋</button>
     <button id="btn-export-json" title="houses.json endir">JSON</button>
+    <button id="btn-admin-logout" onclick="logoutAdmin()" title="Admin rejimindən çıx">ÇIX</button>
   </div>
 
   <div class="controls-rail">
@@ -264,6 +271,13 @@
       else localStorage.removeItem(ADMIN_STORAGE_KEY);
     }
 
+    window.logoutAdmin = function() {
+      setAdminState(false);
+      const url = new URL(window.location.href);
+      url.searchParams.delete('admin');
+      window.history.replaceState({}, '', url.toString());
+    };
+
     (function initAdmin() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('admin') === ADMIN_KEY_PARAM || localStorage.getItem(ADMIN_STORAGE_KEY) === '1') {
@@ -314,9 +328,8 @@
     const labelsContainer = document.getElementById('labels-container');
     const scene = new THREE.Scene();
 
-    // Günəşli açıq səma və yüngül duman
     scene.background = new THREE.Color(0x87ceeb);
-    scene.fog = new THREE.FogExp2(0xc7e9ff, 0.0045);
+    scene.fog = new THREE.FogExp2(0xc7e9ff, 0.004);
 
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 300);
     camera.position.set(28, 22, 34);
@@ -325,7 +338,7 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.BasicShadowMap;
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -333,15 +346,16 @@
     controls.maxPolarAngle = Math.PI / 2.15;
     controls.autoRotateSpeed = 2.4;
 
-    // Parlaq gündüz işıqları + Günəş
-    scene.add(new THREE.HemisphereLight(0xdef3ff, 0x6ea35a, 0.95));
-    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.35);
+    scene.add(new THREE.HemisphereLight(0xdef3ff, 0x6ea35a, 1.0));
+    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.25);
     sunLight.position.set(40, 60, 28);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.left = -65;
+    sunLight.shadow.camera.right = 65;
+    sunLight.shadow.camera.top = 65;
+    sunLight.shadow.camera.bottom = -65;
     scene.add(sunLight);
 
-    // Səmada görünən Günəş
     const sunMesh = new THREE.Mesh(
       new THREE.SphereGeometry(4.5, 24, 24),
       new THREE.MeshBasicMaterial({ color: 0xffe066 })
@@ -349,26 +363,23 @@
     sunMesh.position.set(55, 58, -45);
     scene.add(sunMesh);
 
-    // Yaşıl çəmən yer
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(140, 140),
+      new THREE.PlaneGeometry(180, 180),
       new THREE.MeshStandardMaterial({ color: 0x6ab04c, roughness: 0.9 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // İşıqlı asfalt yollar
     const roadMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.85 });
     const gridLines = [-36, -24, -12, 12, 24, 36];
     gridLines.forEach(pos => {
-      const rx = new THREE.Mesh(new THREE.PlaneGeometry(120, 3.2), roadMat);
+      const rx = new THREE.Mesh(new THREE.PlaneGeometry(140, 3.2), roadMat);
       rx.rotation.x = -Math.PI / 2; rx.position.set(0, 0.02, pos); scene.add(rx);
-      const rz = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 120), roadMat);
+      const rz = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 140), roadMat);
       rz.rotation.x = -Math.PI / 2; rz.position.set(pos, 0.02, 0); scene.add(rz);
     });
 
-    // Açıq rəngli meydan
     const plaza = new THREE.Mesh(
       new THREE.BoxGeometry(20, 0.15, 20),
       new THREE.MeshStandardMaterial({ color: 0xe5dcc5, roughness: 0.75 })
@@ -377,22 +388,20 @@
     plaza.receiveShadow = true;
     scene.add(plaza);
 
-    // Qız Qalası
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd9bf91, roughness: 0.8 });
     const towerCyl = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, 7.2, 18), stoneMat);
     towerCyl.position.set(-4.5, 3.75, 3.5);
     towerCyl.castShadow = true;
     scene.add(towerCyl);
 
-    // Alov Qüllələri (gündüz mavi şüşəli)
     const flameMats = [];
     function createFlameTower(x, z, height, rotY, scaleX) {
       const mat = new THREE.MeshStandardMaterial({
         color: 0x1e6091,
         emissive: 0xff6b00,
         emissiveIntensity: 0.18,
-        metalness: 0.65,
-        roughness: 0.25
+        metalness: 0.55,
+        roughness: 0.3
       });
       flameMats.push(mat);
       const geo = new THREE.CylinderGeometry(0.15, 1.9, height, 6);
@@ -407,7 +416,6 @@
     createFlameTower(6.2, 0.8, 15.2, -0.5, 1.05);
     createFlameTower(0.8, -4.8, 13.8, 0.9, 1.0);
 
-    // Yağış default olaraq sönülüdür (günəşli hava)
     let rainEnabled = false;
     const rainCount = 900;
     const rainGeo = new THREE.BufferGeometry();
@@ -431,7 +439,11 @@
       }
     }
 
-    let houses = JSON.parse(localStorage.getItem('baku3d_houses') || '[]');
+    let houses = [];
+    try {
+      houses = JSON.parse(localStorage.getItem('baku3d_houses') || '[]');
+      if (!Array.isArray(houses)) houses = [];
+    } catch (e) { houses = []; }
     const houseObjects = new Map();
 
     let focusedHouseId = null;
@@ -485,7 +497,7 @@
     });
 
     function saveLocal() {
-      localStorage.setItem('baku3d_houses', JSON.stringify(houses));
+      try { localStorage.setItem('baku3d_houses', JSON.stringify(houses)); } catch (e) {}
       document.getElementById('house-count').textContent = `${houses.length} ev`;
     }
 
@@ -495,14 +507,14 @@
       if (h.type === 'house') {
         const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 2.8), new THREE.MeshStandardMaterial({ color: 0xfaf3e0 }));
         base.position.y = 0.9; base.castShadow = true; group.add(base);
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 1.4, 4), new THREE.MeshStandardMaterial({ color: h.color }));
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 1.4, 4), new THREE.MeshStandardMaterial({ color: h.color || '#ef4444' }));
         roof.position.y = 2.5; roof.rotation.y = Math.PI / 4; roof.castShadow = true; group.add(roof);
       } else if (h.type === 'building') {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(2.9, 5.2, 2.9), new THREE.MeshStandardMaterial({ color: h.color || 0x4f6d9a }));
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.9, 5.2, 2.9), new THREE.MeshStandardMaterial({ color: h.color || '#4f6d9a' }));
         body.position.y = 2.6; body.castShadow = true; group.add(body);
         height = 5.9;
       } else {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 9.2, 2.4), new THREE.MeshStandardMaterial({ color: h.color, roughness: 0.35, metalness: 0.25 }));
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 9.2, 2.4), new THREE.MeshStandardMaterial({ color: h.color || '#3b82f6', roughness: 0.35, metalness: 0.25 }));
         body.position.y = 4.6; body.castShadow = true; group.add(body);
         height = 9.8;
       }
@@ -664,7 +676,7 @@
 
       controls.update();
 
-      const t = time * 0.002;
+      const t = (time || 0) * 0.002;
       flameMats.forEach((mat, i) => {
         mat.emissive.setHSL(0.05 + 0.02 * Math.sin(t + i * 1.4), 1.0, 0.5);
         mat.emissiveIntensity = 0.14 + 0.08 * Math.sin(t * 1.3 + i);
@@ -691,5 +703,12 @@
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize
-      
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    rebuildAll();
+    loadPublicHouses();
+    animate(0);
+  </script>
+</body>
+</html>
