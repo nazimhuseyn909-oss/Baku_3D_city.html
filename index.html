@@ -12,7 +12,6 @@
     #canvas-container { position: fixed; inset: 0; z-index: 1; }
     #labels-container { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 
-    /* Top Title Bar */
     .top-bar {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10;
       display: flex; align-items: center; gap: 10px;
@@ -29,21 +28,52 @@
     }
     body.is-admin .admin-tag { display: inline-flex; }
 
-    /* Left Admin Plus Button (Only visible for Admin) */
-    #btn-open-add {
+    /* Search Bar for Viewers */
+    .search-bar {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 12;
+      display: flex; align-items: center; gap: 8px; width: min(92vw, 390px);
+      background: rgba(10, 15, 35, 0.86); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16); padding: 6px 8px 6px 14px; border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+    .search-bar input {
+      flex: 1; min-width: 0; background: transparent; border: none; color: #fff;
+      font-size: 14px; outline: none;
+    }
+    .search-bar button {
+      padding: 8px 16px; border-radius: 999px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #00c8ff, #0077ff); color: #fff; font-weight: 800; font-size: 13px;
+    }
+    .focus-chip {
+      position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 12;
+      display: none; align-items: center; gap: 8px;
+      background: rgba(0, 200, 255, 0.2); border: 1px solid rgba(0, 200, 255, 0.55);
+      color: #dff7ff; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .focus-chip.active { display: inline-flex; }
+
+    /* Solda yalnız admində görünən panel */
+    .admin-left-rail {
       position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 12;
+      display: none; flex-direction: column; gap: 10px;
+    }
+    body.is-admin .admin-left-rail { display: flex; }
+
+    #btn-open-add {
       width: 54px; height: 54px; border-radius: 16px;
       border: 1px solid #ffb84d;
       background: linear-gradient(135deg, #ff6a00, #ff9900);
       color: #fff; font-size: 28px; font-weight: 800; cursor: pointer;
-      display: none; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       box-shadow: 0 10px 26px rgba(255, 106, 0, 0.45);
-      transition: transform 0.15s;
     }
-    #btn-open-add:active { transform: translateY(-50%) scale(0.92); }
-    body.is-admin #btn-open-add { display: flex; }
+    #btn-export-json {
+      width: 54px; height: 42px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(16, 23, 51, 0.92); color: #ffd000;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
 
-    /* Right Control Rail */
     .controls-rail {
       position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 10;
       display: flex; flex-direction: column; gap: 10px;
@@ -52,19 +82,16 @@
       width: 48px; height: 48px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(12, 18, 42, 0.85); color: #fff; font-size: 20px; cursor: pointer;
       display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.4); transition: transform 0.15s, background 0.2s;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
     }
-    .rail-btn:active { transform: scale(0.92); }
     .rail-btn.active { background: rgba(0, 180, 255, 0.35); border-color: #00c8ff; }
 
-    /* Exit Record Mode Corner Tap */
     #exit-record {
       position: fixed; top: 12px; right: 12px; z-index: 20; width: 44px; height: 44px;
       border-radius: 50%; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.2);
       color: #fff; font-size: 18px; display: none; align-items: center; justify-content: center; cursor: pointer;
     }
 
-    /* Floating Username Pills */
     .user-label {
       position: absolute; transform: translate(-50%, -100%);
       display: inline-flex; align-items: center; gap: 6px;
@@ -73,13 +100,10 @@
       padding: 4px 10px 4px 6px; border-radius: 999px;
       font-size: 12px; font-weight: 700; white-space: nowrap;
       box-shadow: 0 4px 14px rgba(0,0,0,0.5); pointer-events: none;
-      transition: transform 0.12s;
     }
     body.is-admin .user-label { pointer-events: auto; cursor: pointer; }
-    body.is-admin .user-label:hover { transform: translate(-50%, -100%) scale(1.08); z-index: 99; }
     .user-label svg { width: 14px; height: 14px; flex-shrink: 0; }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 30; background: rgba(4, 7, 18, 0.72);
       backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
@@ -105,18 +129,13 @@
       background: #090e22; color: #ccc; font-weight: 700; font-size: 13px; cursor: pointer;
     }
     .plat-btn.selected { border-color: #ff8800; background: rgba(255, 136, 0, 0.2); color: #fff; }
-    .plat-btn svg { width: 16px; height: 16px; }
 
     .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .color-dot {
-      width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
-    }
+    .color-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
     .color-dot.selected { border-color: #fff; transform: scale(1.12); }
 
     .btn-row { display: flex; gap: 8px; margin-top: 14px; }
-    .btn {
-      flex: 1; padding: 11px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; cursor: pointer;
-    }
+    .btn { flex: 1; padding: 11px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; }
     .btn-primary { background: linear-gradient(135deg, #ff6a00, #ff9900); color: #fff; }
     .btn-danger { background: rgba(239, 68, 68, 0.25); color: #ff8a8a; border: 1px solid rgba(239, 68, 68, 0.5); }
 
@@ -129,7 +148,9 @@
 
     body.record-mode .top-bar,
     body.record-mode .controls-rail,
-    body.record-mode #btn-open-add { display: none; }
+    body.record-mode .admin-left-rail,
+    body.record-mode .search-bar,
+    body.record-mode .focus-chip { display: none; }
     body.record-mode #exit-record { display: flex; }
   </style>
 </head>
@@ -144,8 +165,19 @@
     <span class="admin-tag">ADMIN</span>
   </div>
 
-  <!-- Solda yalnız admində görünən narıncı + düyməsi -->
-  <button id="btn-open-add" title="Ev / Toplu Əlavə Et">＋</button>
+  <button class="focus-chip" id="focus-chip" onclick="clearHouseFocus()">
+    <span id="focus-name">360°</span> ✕
+  </button>
+
+  <div class="search-bar">
+    <input type="text" id="search-input" placeholder="Adını yaz (məs: @ali)..." autocomplete="off" />
+    <button id="btn-find-house" onclick="findHouseByName()">Tap</button>
+  </div>
+
+  <div class="admin-left-rail">
+    <button id="btn-open-add" title="Ev / Toplu Əlavə Et">＋</button>
+    <button id="btn-export-json" title="houses.json endir">JSON</button>
+  </div>
 
   <div class="controls-rail">
     <button class="rail-btn active" id="btn-rain" title="Yağış">🌧️</button>
@@ -155,7 +187,6 @@
 
   <button id="exit-record" title="Çəkiliş modundan çıx">✕</button>
 
-  <!-- Admin PIN Modal -->
   <div class="modal-backdrop" id="pin-modal">
     <div class="modal">
       <h2>Admin Girişi <button class="close-x" onclick="closeModal('pin-modal')">✕</button></h2>
@@ -167,52 +198,36 @@
     </div>
   </div>
 
-  <!-- Add / Bulk Add Modal -->
   <div class="modal-backdrop" id="add-modal">
     <div class="modal">
       <h2>Baku 3D City — Əlavə Et <button class="close-x" onclick="closeModal('add-modal')">✕</button></h2>
-
       <div class="tabs">
         <button class="tab-btn active" id="tab-single" onclick="switchTab('single')">Tək-tək</button>
         <button class="tab-btn" id="tab-bulk" onclick="switchTab('bulk')">Toplu (Yorumlar)</button>
       </div>
-
       <label>Platforma</label>
       <div class="platform-row">
-        <button class="plat-btn selected" id="plat-ig" onclick="selectPlatform('ig')">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="url(#igG1)" stroke-width="2.2"/><circle cx="12" cy="12" r="4.5" stroke="url(#igG1)" stroke-width="2.2"/><circle cx="17.5" cy="6.5" r="1.3" fill="#fd5949"/><defs><linearGradient id="igG1" x1="2" y1="22" x2="22" y2="2"><stop stop-color="#fdf497"/><stop offset="0.45" stop-color="#fd5949"/><stop offset="0.7" stop-color="#d6249f"/><stop offset="1" stop-color="#285AEB"/></linearGradient></defs></svg>
-          Instagram
-        </button>
-        <button class="plat-btn" id="plat-tt" onclick="selectPlatform('tt')">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-          TikTok
-        </button>
+        <button class="plat-btn selected" id="plat-ig" onclick="selectPlatform('ig')">Instagram</button>
+        <button class="plat-btn" id="plat-tt" onclick="selectPlatform('tt')">TikTok</button>
       </div>
-
-      <!-- Single Panel -->
       <div id="panel-single">
         <label>İstifadəçi adı</label>
         <input type="text" id="single-name" placeholder="@ali.mammadov" />
-
         <label>Bina növü</label>
         <select id="single-type">
           <option value="house">Ev</option>
           <option value="building">Bina</option>
           <option value="tower">Qüllə</option>
         </select>
-
         <label>Dam / bina rəngi</label>
         <div class="color-row" id="color-picker"></div>
-
         <div class="btn-row">
           <button class="btn btn-primary" onclick="addSingleHouse()">Şəhərə Əlavə Et</button>
         </div>
       </div>
-
-      <!-- Bulk Panel -->
       <div id="panel-bulk" style="display:none;">
-        <label>Yorumları alt-alta yapışdır (məs: <i>@ali mənə qırmızı ev</i>)</label>
-        <textarea id="bulk-text" placeholder="@ali mənə qırmızı ev&#10;@nigar yaşıl bina&#10;murad göy qüllə"></textarea>
+        <label>Yorumları alt-alta yapışdır</label>
+        <textarea id="bulk-text" placeholder="@ali mənə qırmızı ev&#10;@nigar yaşıl bina"></textarea>
         <div class="btn-row">
           <button class="btn btn-primary" onclick="addBulkHouses()">Hamısını Əlavə Et</button>
         </div>
@@ -220,7 +235,6 @@
     </div>
   </div>
 
-  <!-- Edit Modal -->
   <div class="modal-backdrop" id="edit-modal">
     <div class="modal">
       <h2>Evi Redaktə Et <button class="close-x" onclick="closeModal('edit-modal')">✕</button></h2>
@@ -239,7 +253,6 @@
   </div>
 
   <script>
-    // --- Admin Access Config ---
     const ADMIN_PIN = '2026';
     const ADMIN_KEY_PARAM = 'baku2026';
     const ADMIN_STORAGE_KEY = 'baku3d_admin_unlocked';
@@ -254,15 +267,12 @@
 
     (function initAdmin() {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('admin') === ADMIN_KEY_PARAM) {
-        setAdminState(true);
-      } else if (localStorage.getItem(ADMIN_STORAGE_KEY) === '1') {
+      if (params.get('admin') === ADMIN_KEY_PARAM || localStorage.getItem(ADMIN_STORAGE_KEY) === '1') {
         setAdminState(true);
       }
     })();
 
-    let tapCount = 0;
-    let tapTimer = null;
+    let tapCount = 0, tapTimer = null;
     document.getElementById('top-bar').addEventListener('click', () => {
       if (isAdmin) return;
       tapCount++;
@@ -272,38 +282,21 @@
         tapCount = 0;
         document.getElementById('admin-pin-input').value = '';
         document.getElementById('pin-modal').classList.add('open');
-        setTimeout(() => document.getElementById('admin-pin-input').focus(), 50);
-      }
-    });
-
-    window.addEventListener('keydown', e => {
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
-        if (isAdmin) setAdminState(false);
-        else {
-          document.getElementById('admin-pin-input').value = '';
-          document.getElementById('pin-modal').classList.add('open');
-        }
       }
     });
 
     window.verifyAdminPin = function() {
-      const val = document.getElementById('admin-pin-input').value.trim();
-      if (val === ADMIN_PIN) {
+      if (document.getElementById('admin-pin-input').value.trim() === ADMIN_PIN) {
         setAdminState(true);
         closeModal('pin-modal');
-      } else {
-        alert('PIN səhvdir');
-      }
+      } else alert('PIN səhvdir');
     };
 
     const IG_SVG = `<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="#ff5fa2" stroke-width="2.4"/><circle cx="12" cy="12" r="4.5" stroke="#ffd24c" stroke-width="2.3"/><circle cx="17.5" cy="6.5" r="1.4" fill="#ff5fa2"/></svg>`;
     const TT_SVG = `<svg viewBox="0 0 24 24" fill="#ffffff"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`;
 
     const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6'];
-    let selectedColor = COLORS[0];
-    let selectedPlatform = 'ig';
-    let editPlatform = 'ig';
-    let editingId = null;
+    let selectedColor = COLORS[0], selectedPlatform = 'ig', editPlatform = 'ig', editingId = null;
 
     const cp = document.getElementById('color-picker');
     COLORS.forEach((c, idx) => {
@@ -330,105 +323,50 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
     controls.maxPolarAngle = Math.PI / 2.15;
-    controls.minDistance = 12;
-    controls.maxDistance = 85;
-    controls.autoRotateSpeed = 0.7;
+    controls.autoRotateSpeed = 2.4;
 
     scene.add(new THREE.AmbientLight(0x88aaff, 0.55));
     const moonLight = new THREE.DirectionalLight(0xcce0ff, 0.8);
     moonLight.position.set(25, 45, 20);
     scene.add(moonLight);
 
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(140, 140),
-      new THREE.MeshStandardMaterial({ color: 0x162b1f, roughness: 0.9 })
-    );
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0x162b1f, roughness: 0.9 }));
     ground.rotation.x = -Math.PI / 2;
     scene.add(ground);
 
     const roadMat = new THREE.MeshStandardMaterial({ color: 0x1c1f29, roughness: 0.85 });
-    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xd9e0ef });
     const gridLines = [-36, -24, -12, 12, 24, 36];
-
     gridLines.forEach(pos => {
       const rx = new THREE.Mesh(new THREE.PlaneGeometry(120, 3.2), roadMat);
       rx.rotation.x = -Math.PI / 2; rx.position.set(0, 0.02, pos); scene.add(rx);
       const rz = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 120), roadMat);
       rz.rotation.x = -Math.PI / 2; rz.position.set(pos, 0.02, 0); scene.add(rz);
-
-      for (let i = -54; i <= 54; i += 6) {
-        const s1 = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.18), stripeMat);
-        s1.rotation.x = -Math.PI / 2; s1.position.set(i, 0.03, pos); scene.add(s1);
-        const s2 = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 2.2), stripeMat);
-        s2.rotation.x = -Math.PI / 2; s2.position.set(pos, 0.03, i); scene.add(s2);
-      }
     });
 
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a2f3d });
-    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd266 });
-    const glowMat = new THREE.MeshBasicMaterial({ color: 0xffcc44, transparent: true, opacity: 0.18, side: THREE.DoubleSide });
-    [-24, -12, 12, 24].forEach(z => {
-      [-28, -14, 0, 14, 28].forEach(x => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 2.4, 6), poleMat);
-        pole.position.set(x + 1.8, 1.2, z + 1.8);
-        scene.add(pole);
-        const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.25, 0.32), bulbMat);
-        bulb.position.set(x + 1.8, 2.45, z + 1.8);
-        scene.add(bulb);
-        const glow = new THREE.Mesh(new THREE.CircleGeometry(2.2, 12), glowMat);
-        glow.rotation.x = -Math.PI / 2; glow.position.set(x + 1.8, 0.04, z + 1.8);
-        scene.add(glow);
-      });
-    });
-
-    const plaza = new THREE.Mesh(
-      new THREE.BoxGeometry(20, 0.15, 20),
-      new THREE.MeshStandardMaterial({ color: 0x2a3147, roughness: 0.7 })
-    );
+    const plaza = new THREE.Mesh(new THREE.BoxGeometry(20, 0.15, 20), new THREE.MeshStandardMaterial({ color: 0x2a3147 }));
     plaza.position.set(0, 0.075, 0);
     scene.add(plaza);
 
-    const maidenGroup = new THREE.Group();
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0xc2a57a, roughness: 0.85 });
     const towerCyl = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, 7.2, 18), stoneMat);
-    towerCyl.position.y = 3.6;
-    maidenGroup.add(towerCyl);
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.8, 2.4), stoneMat);
-    fin.position.set(1.6, 3.4, 0.6);
-    fin.rotation.y = -0.35;
-    maidenGroup.add(fin);
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.15, 0.7, 18), new THREE.MeshStandardMaterial({ color: 0xa88a60 }));
-    rim.position.y = 7.3;
-    maidenGroup.add(rim);
-    maidenGroup.position.set(-4.5, 0.15, 3.5);
-    scene.add(maidenGroup);
+    towerCyl.position.set(-4.5, 3.75, 3.5);
+    scene.add(towerCyl);
 
     const flameMats = [];
     function createFlameTower(x, z, height, rotY, scaleX) {
-      const g = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({
-        color: 0x162447,
-        emissive: 0xff4500,
-        emissiveIntensity: 0.65,
-        roughness: 0.2,
-        metalness: 0.7
-      });
+      const mat = new THREE.MeshStandardMaterial({ color: 0x162447, emissive: 0xff4500, emissiveIntensity: 0.65, metalness: 0.7 });
       flameMats.push(mat);
       const geo = new THREE.CylinderGeometry(0.15, 1.9, height, 6);
       geo.scale(scaleX, 1, 0.65);
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.y = height / 2;
-      g.add(mesh);
-      g.position.set(x, 0.15, z);
-      g.rotation.y = rotY;
-      scene.add(g);
+      mesh.position.set(x, height / 2 + 0.15, z);
+      mesh.rotation.y = rotY;
+      scene.add(mesh);
     }
     createFlameTower(3.2, -2.2, 18.5, 0.2, 1.25);
     createFlameTower(6.2, 0.8, 15.2, -0.5, 1.05);
@@ -444,8 +382,7 @@
       rainPos[i * 3 + 2] = (Math.random() - 0.5) * 90;
     }
     rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-    const rainMat = new THREE.PointsMaterial({ color: 0x99ccff, size: 0.35, transparent: true, opacity: 0.65 });
-    const rainSystem = new THREE.Points(rainGeo, rainMat);
+    const rainSystem = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x99ccff, size: 0.35, transparent: true, opacity: 0.65 }));
     scene.add(rainSystem);
 
     const slots = [];
@@ -460,54 +397,79 @@
     let houses = JSON.parse(localStorage.getItem('baku3d_houses') || '[]');
     const houseObjects = new Map();
 
-    function saveHouses() {
+    // 360° Focus State
+    let focusedHouseId = null;
+    let camTransition = null;
+
+    function focusHouse360(h) {
+      const obj = houseObjects.get(h.id);
+      const targetY = obj ? obj.height * 0.45 : 2.2;
+      const target = new THREE.Vector3(h.x, targetY, h.z);
+      const startPos = camera.position.clone();
+      const endPos = new THREE.Vector3(h.x + 8.5, targetY + 5.2, h.z + 8.5);
+
+      focusedHouseId = h.id;
+      camTransition = {
+        startTarget: controls.target.clone(),
+        endTarget: target,
+        startPos,
+        endPos,
+        progress: 0
+      };
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 2.6;
+      document.getElementById('btn-autorotate').classList.add('active');
+      document.getElementById('focus-name').textContent = `360°: @${h.name}`;
+      document.getElementById('focus-chip').classList.add('active');
+    }
+
+    window.clearHouseFocus = function() {
+      focusedHouseId = null;
+      camTransition = null;
+      controls.autoRotate = false;
+      controls.autoRotateSpeed = 0.7;
+      document.getElementById('btn-autorotate').classList.remove('active');
+      document.getElementById('focus-chip').classList.remove('active');
+    };
+
+    window.findHouseByName = function() {
+      const raw = document.getElementById('search-input').value.trim().toLowerCase().replace(/^@+/, '');
+      if (!raw) return;
+      const match = houses.find(h => String(h.name || '').toLowerCase() === raw)
+        || houses.find(h => String(h.name || '').toLowerCase().includes(raw));
+      if (!match) {
+        alert('Bu adda ev tapılmadı');
+        return;
+      }
+      focusHouse360(match);
+    };
+
+    document.getElementById('search-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') findHouseByName();
+    });
+
+    function saveLocal() {
       localStorage.setItem('baku3d_houses', JSON.stringify(houses));
       document.getElementById('house-count').textContent = `${houses.length} ev`;
     }
 
     function createBuildingMesh(h) {
       const group = new THREE.Group();
-      let height = 2.1;
-
+      let height = 3.6;
       if (h.type === 'house') {
-        const base = new THREE.Mesh(
-          new THREE.BoxGeometry(2.8, 1.8, 2.8),
-          new THREE.MeshStandardMaterial({ color: 0xd9d2c5 })
-        );
-        base.position.y = 0.9;
-        group.add(base);
-        const roof = new THREE.Mesh(
-          new THREE.ConeGeometry(2.3, 1.4, 4),
-          new THREE.MeshStandardMaterial({ color: h.color })
-        );
-        roof.position.y = 2.5;
-        roof.rotation.y = Math.PI / 4;
-        group.add(roof);
-        height = 3.6;
+        const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 2.8), new THREE.MeshStandardMaterial({ color: 0xd9d2c5 }));
+        base.position.y = 0.9; group.add(base);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 1.4, 4), new THREE.MeshStandardMaterial({ color: h.color }));
+        roof.position.y = 2.5; roof.rotation.y = Math.PI / 4; group.add(roof);
       } else if (h.type === 'building') {
-        const body = new THREE.Mesh(
-          new THREE.BoxGeometry(2.9, 5.2, 2.9),
-          new THREE.MeshStandardMaterial({ color: 0x3a4259, emissive: 0xffb347, emissiveIntensity: 0.18 })
-        );
-        body.position.y = 2.6;
-        group.add(body);
-        const cap = new THREE.Mesh(
-          new THREE.BoxGeometry(3.0, 0.35, 3.0),
-          new THREE.MeshStandardMaterial({ color: h.color })
-        );
-        cap.position.y = 5.35;
-        group.add(cap);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.9, 5.2, 2.9), new THREE.MeshStandardMaterial({ color: 0x3a4259 }));
+        body.position.y = 2.6; group.add(body);
         height = 5.9;
       } else {
-        const body = new THREE.Mesh(
-          new THREE.BoxGeometry(2.4, 9.2, 2.4),
-          new THREE.MeshStandardMaterial({ color: h.color, emissive: h.color, emissiveIntensity: 0.25 })
-        );
-        body.position.y = 4.6;
-        group.add(body);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 9.2, 2.4), new THREE.MeshStandardMaterial({ color: h.color, emissive: h.color, emissiveIntensity: 0.25 }));
+        body.position.y = 4.6; group.add(body);
         height = 9.8;
       }
-
       group.position.set(h.x, 0, h.z);
       scene.add(group);
 
@@ -516,19 +478,15 @@
       label.innerHTML = `${h.platform === 'tt' ? TT_SVG : IG_SVG}<span>${escapeHtml(h.name)}</span>`;
       label.onclick = () => { if (isAdmin) openEditModal(h.id); };
       labelsContainer.appendChild(label);
-
       houseObjects.set(h.id, { group, label, height });
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
     function rebuildAll() {
-      houseObjects.forEach(({ group, label }) => {
-        scene.remove(group);
-        label.remove();
-      });
+      houseObjects.forEach(({ group, label }) => { scene.remove(group); label.remove(); });
       houseObjects.clear();
       slots.forEach(s => s.used = false);
       houses.forEach(h => {
@@ -536,16 +494,23 @@
         if (slot) slot.used = true;
         createBuildingMesh(h);
       });
-      saveHouses();
+      saveLocal();
+    }
+
+    async function loadPublicHouses() {
+      try {
+        const res = await fetch(`./houses.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) houses = data;
+        }
+      } catch (e) {}
+      rebuildAll();
     }
 
     function getFreeSlot() {
       const free = slots.filter(s => !s.used);
-      if (free.length === 0) {
-        const angle = Math.random() * Math.PI * 2;
-        const dist = 34 + Math.random() * 14;
-        return { x: Math.cos(angle) * dist, z: Math.sin(angle) * dist, used: true };
-      }
+      if (!free.length) return { x: (Math.random() - 0.5) * 60, z: (Math.random() - 0.5) * 60, used: true };
       const chosen = free[Math.floor(Math.random() * free.length)];
       chosen.used = true;
       return chosen;
@@ -554,20 +519,11 @@
     function parseCommentLine(line) {
       const low = line.toLowerCase();
       let color = COLORS[Math.floor(Math.random() * COLORS.length)];
-      if (low.includes('qırmızı') || low.includes('qirmizi') || low.includes('red')) color = '#ef4444';
-      else if (low.includes('narıncı') || low.includes('narinci') || low.includes('orange')) color = '#f97316';
-      else if (low.includes('sarı') || low.includes('sari') || low.includes('yellow')) color = '#eab308';
-      else if (low.includes('yaşıl') || low.includes('yasil') || low.includes('green')) color = '#22c55e';
-      else if (low.includes('göy') || low.includes('goy') || low.includes('mavi') || low.includes('blue')) color = '#3b82f6';
-      else if (low.includes('bənövşəyi') || low.includes('purple')) color = '#8b5cf6';
-      else if (low.includes('çəhrayı') || low.includes('cehrayi') || low.includes('pink')) color = '#ec4899';
-
-      let type = 'house';
-      if (low.includes('qüllə') || low.includes('qulle') || low.includes('tower')) type = 'tower';
-      else if (low.includes('bina')) type = 'building';
-
-      const firstToken = line.trim().split(/\s+/)[0].replace(/^[@]+/, '');
-      const name = firstToken || 'user';
+      if (low.includes('qırmızı') || low.includes('red')) color = '#ef4444';
+      else if (low.includes('yaşıl') || low.includes('green')) color = '#22c55e';
+      else if (low.includes('göy') || low.includes('blue')) color = '#3b82f6';
+      let type = low.includes('qüllə') ? 'tower' : (low.includes('bina') ? 'building' : 'house');
+      const name = line.trim().split(/\s+/)[0].replace(/^[@]+/, '') || 'user';
       return { name, color, type };
     }
 
@@ -576,18 +532,10 @@
       const raw = document.getElementById('single-name').value.trim();
       if (!raw) return;
       const slot = getFreeSlot();
-      const h = {
-        id: Date.now() + Math.random(),
-        name: raw.replace(/^@+/, ''),
-        platform: selectedPlatform,
-        type: document.getElementById('single-type').value,
-        color: selectedColor,
-        x: slot.x,
-        z: slot.z
-      };
+      const h = { id: Date.now() + Math.random(), name: raw.replace(/^@+/, ''), platform: selectedPlatform, type: document.getElementById('single-type').value, color: selectedColor, x: slot.x, z: slot.z };
       houses.push(h);
       createBuildingMesh(h);
-      saveHouses();
+      saveLocal();
       document.getElementById('single-name').value = '';
       closeModal('add-modal');
     };
@@ -595,53 +543,48 @@
     window.addBulkHouses = function() {
       if (!isAdmin) return;
       const lines = document.getElementById('bulk-text').value.split('\n').map(l => l.trim()).filter(Boolean);
-      if (!lines.length) return;
       lines.forEach(line => {
-        const parsed = parseCommentLine(line);
+        const p = parseCommentLine(line);
         const slot = getFreeSlot();
-        const h = {
-          id: Date.now() + Math.random(),
-          name: parsed.name,
-          platform: selectedPlatform,
-          type: parsed.type,
-          color: parsed.color,
-          x: slot.x,
-          z: slot.z
-        };
+        const h = { id: Date.now() + Math.random(), name: p.name, platform: selectedPlatform, type: p.type, color: p.color, x: slot.x, z: slot.z };
         houses.push(h);
         createBuildingMesh(h);
       });
-      saveHouses();
+      saveLocal();
       document.getElementById('bulk-text').value = '';
       closeModal('add-modal');
     };
 
     window.openEditModal = function(id) {
       if (!isAdmin) return;
-      const h = houses.find(item => item.id === id);
+      const h = houses.find(x => x.id === id);
       if (!h) return;
-      editingId = id;
-      editPlatform = h.platform;
+      editingId = id; editPlatform = h.platform;
       document.getElementById('edit-name').value = h.name;
       selectEditPlatform(editPlatform);
       document.getElementById('edit-modal').classList.add('open');
     };
-
     window.saveEditHouse = function() {
       if (!isAdmin) return;
-      const h = houses.find(item => item.id === editingId);
+      const h = houses.find(x => x.id === editingId);
       if (!h) return;
       h.name = document.getElementById('edit-name').value.trim() || h.name;
       h.platform = editPlatform;
-      rebuildAll();
-      closeModal('edit-modal');
+      rebuildAll(); closeModal('edit-modal');
     };
-
     window.deleteSelectedHouse = function() {
       if (!isAdmin) return;
-      houses = houses.filter(item => item.id !== editingId);
-      rebuildAll();
-      closeModal('edit-modal');
+      houses = houses.filter(x => x.id !== editingId);
+      rebuildAll(); closeModal('edit-modal');
+    };
+
+    document.getElementById('btn-export-json').onclick = () => {
+      if (!isAdmin) return;
+      const blob = new Blob([JSON.stringify(houses, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'houses.json';
+      a.click();
     };
 
     window.closeModal = id => document.getElementById(id).classList.remove('open');
@@ -651,45 +594,34 @@
       document.getElementById('panel-single').style.display = tab === 'single' ? 'block' : 'none';
       document.getElementById('panel-bulk').style.display = tab === 'bulk' ? 'block' : 'none';
     };
-    window.selectPlatform = p => {
-      selectedPlatform = p;
-      document.getElementById('plat-ig').classList.toggle('selected', p === 'ig');
-      document.getElementById('plat-tt').classList.toggle('selected', p === 'tt');
-    };
-    window.selectEditPlatform = p => {
-      editPlatform = p;
-      document.getElementById('edit-plat-ig').classList.toggle('selected', p === 'ig');
-      document.getElementById('edit-plat-tt').classList.toggle('selected', p === 'tt');
-    };
+    window.selectPlatform = p => { selectedPlatform = p; document.getElementById('plat-ig').classList.toggle('selected', p === 'ig'); document.getElementById('plat-tt').classList.toggle('selected', p === 'tt'); };
+    window.selectEditPlatform = p => { editPlatform = p; document.getElementById('edit-plat-ig').classList.toggle('selected', p === 'ig'); document.getElementById('edit-plat-tt').classList.toggle('selected', p === 'tt'); };
 
-    document.getElementById('btn-open-add').onclick = () => {
-      if (!isAdmin) return;
-      document.getElementById('add-modal').classList.add('open');
-    };
-    document.getElementById('btn-rain').onclick = e => {
-      rainEnabled = !rainEnabled;
-      rainSystem.visible = rainEnabled;
-      e.currentTarget.classList.toggle('active', rainEnabled);
-    };
-    document.getElementById('btn-autorotate').onclick = e => {
-      controls.autoRotate = !controls.autoRotate;
-      e.currentTarget.classList.toggle('active', controls.autoRotate);
-    };
+    document.getElementById('btn-open-add').onclick = () => { if (isAdmin) document.getElementById('add-modal').classList.add('open'); };
+    document.getElementById('btn-rain').onclick = e => { rainEnabled = !rainEnabled; rainSystem.visible = rainEnabled; e.currentTarget.classList.toggle('active', rainEnabled); };
+    document.getElementById('btn-autorotate').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('active', controls.autoRotate); };
     document.getElementById('btn-record').onclick = () => document.body.classList.add('record-mode');
     document.getElementById('exit-record').onclick = () => document.body.classList.remove('record-mode');
 
     const tempV = new THREE.Vector3();
     function animate(time) {
       requestAnimationFrame(animate);
+
+      if (camTransition) {
+        camTransition.progress = Math.min(1, camTransition.progress + 0.045);
+        const k = 1 - Math.pow(1 - camTransition.progress, 3);
+        controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, k);
+        camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, k);
+        if (camTransition.progress >= 1) camTransition = null;
+      }
+
       controls.update();
 
       const t = time * 0.002;
       flameMats.forEach((mat, i) => {
-        const hue = 0.03 + 0.04 * Math.sin(t + i * 1.4);
-        mat.emissive.setHSL(hue, 1.0, 0.5);
+        mat.emissive.setHSL(0.03 + 0.04 * Math.sin(t + i * 1.4), 1.0, 0.5);
         mat.emissiveIntensity = 0.55 + 0.35 * Math.sin(t * 1.3 + i);
       });
-
       if (rainEnabled) {
         const pos = rainGeo.attributes.position.array;
         for (let i = 0; i < rainCount; i++) {
@@ -698,21 +630,14 @@
         }
         rainGeo.attributes.position.needsUpdate = true;
       }
-
       renderer.render(scene, camera);
-
       houseObjects.forEach(({ group, label, height }) => {
-        tempV.set(group.position.x, height, group.position.z);
-        tempV.project(camera);
+        tempV.set(group.position.x, height, group.position.z).project(camera);
         const x = (tempV.x * 0.5 + 0.5) * window.innerWidth;
         const y = (-tempV.y * 0.5 + 0.5) * window.innerHeight;
         if (tempV.z < 1 && x > -40 && x < window.innerWidth + 40 && y > -40 && y < window.innerHeight + 40) {
-          label.style.display = 'inline-flex';
-          label.style.left = `${x}px`;
-          label.style.top = `${y}px`;
-        } else {
-          label.style.display = 'none';
-        }
+          label.style.display = 'inline-flex'; label.style.left = `${x}px`; label.style.top = `${y}px`;
+        } else label.style.display = 'none';
       });
     }
 
@@ -722,7 +647,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    rebuildAll();
+    loadPublicHouses();
     animate(0);
   </script>
 </body>
