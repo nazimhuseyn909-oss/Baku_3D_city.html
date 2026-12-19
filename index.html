@@ -8,51 +8,50 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #070b1a; color: #fff; overflow: hidden; width: 100vw; height: 100vh; touch-action: none; }
+    body { background: #87ceeb; color: #fff; overflow: hidden; width: 100vw; height: 100vh; touch-action: none; }
     #canvas-container { position: fixed; inset: 0; z-index: 1; }
     #labels-container { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
 
     .top-bar {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10;
       display: flex; align-items: center; gap: 10px;
-      background: rgba(10, 15, 35, 0.78); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.14); padding: 8px 18px; border-radius: 999px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); cursor: pointer; user-select: none;
+      background: rgba(15, 25, 50, 0.72); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25); padding: 8px 18px; border-radius: 999px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25); cursor: pointer; user-select: none;
     }
     .top-bar h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; background: linear-gradient(90deg, #ff7b00, #ffd000, #00d2ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .badge-count { font-size: 12px; font-weight: 700; background: rgba(255, 123, 0, 0.22); color: #ffb366; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255, 123, 0, 0.4); }
+    .badge-count { font-size: 12px; font-weight: 700; background: rgba(255, 123, 0, 0.28); color: #ffe0b2; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255, 160, 50, 0.5); }
     .admin-tag {
       display: none; font-size: 11px; font-weight: 800;
-      background: rgba(34, 197, 94, 0.2); color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.45); padding: 2px 8px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.28); color: #dcfce7;
+      border: 1px solid rgba(34, 197, 94, 0.55); padding: 2px 8px; border-radius: 999px;
     }
     body.is-admin .admin-tag { display: inline-flex; }
 
-    /* Search Bar for Viewers */
     .search-bar {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 12;
       display: flex; align-items: center; gap: 8px; width: min(92vw, 390px);
-      background: rgba(10, 15, 35, 0.86); backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.16); padding: 6px 8px 6px 14px; border-radius: 999px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      background: rgba(15, 25, 50, 0.78); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.28); padding: 6px 8px 6px 14px; border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     }
     .search-bar input {
       flex: 1; min-width: 0; background: transparent; border: none; color: #fff;
       font-size: 14px; outline: none;
     }
+    .search-bar input::placeholder { color: rgba(255,255,255,0.7); }
     .search-bar button {
       padding: 8px 16px; border-radius: 999px; border: none; cursor: pointer;
-      background: linear-gradient(135deg, #00c8ff, #0077ff); color: #fff; font-weight: 800; font-size: 13px;
+      background: linear-gradient(135deg, #ff7b00, #ffb700); color: #fff; font-weight: 800; font-size: 13px;
     }
     .focus-chip {
       position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 12;
       display: none; align-items: center; gap: 8px;
-      background: rgba(0, 200, 255, 0.2); border: 1px solid rgba(0, 200, 255, 0.55);
-      color: #dff7ff; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: rgba(15, 25, 50, 0.78); border: 1px solid rgba(255, 208, 0, 0.65);
+      color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .focus-chip.active { display: inline-flex; }
 
-    /* Solda yalnız admində görünən panel */
     .admin-left-rail {
       position: fixed; left: 14px; top: 50%; transform: translateY(-50%); z-index: 12;
       display: none; flex-direction: column; gap: 10px;
@@ -69,8 +68,8 @@
     }
     #btn-export-json {
       width: 54px; height: 42px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(16, 23, 51, 0.92); color: #ffd000;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(16, 23, 51, 0.85); color: #ffd000;
       font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
@@ -79,16 +78,16 @@
       display: flex; flex-direction: column; gap: 10px;
     }
     .rail-btn {
-      width: 48px; height: 48px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(12, 18, 42, 0.85); color: #fff; font-size: 20px; cursor: pointer;
+      width: 48px; height: 48px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 25, 50, 0.72); color: #fff; font-size: 20px; cursor: pointer;
       display: flex; align-items: center; justify-content: center; backdrop-filter: blur(8px);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
     }
-    .rail-btn.active { background: rgba(0, 180, 255, 0.35); border-color: #00c8ff; }
+    .rail-btn.active { background: rgba(0, 160, 255, 0.55); border-color: #7fe3ff; }
 
     #exit-record {
       position: fixed; top: 12px; right: 12px; z-index: 20; width: 44px; height: 44px;
-      border-radius: 50%; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50%; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.25);
       color: #fff; font-size: 18px; display: none; align-items: center; justify-content: center; cursor: pointer;
     }
 
@@ -96,23 +95,23 @@
       position: absolute; transform: translate(-50%, -100%);
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(20, 48, 110, 0.92); color: #fff;
-      border: 1px solid rgba(110, 180, 255, 0.55);
+      border: 1px solid rgba(110, 180, 255, 0.7);
       padding: 4px 10px 4px 6px; border-radius: 999px;
       font-size: 12px; font-weight: 700; white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.5); pointer-events: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35); pointer-events: none;
     }
     body.is-admin .user-label { pointer-events: auto; cursor: pointer; }
     .user-label svg { width: 14px; height: 14px; flex-shrink: 0; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 30; background: rgba(4, 7, 18, 0.72);
+      position: fixed; inset: 0; z-index: 30; background: rgba(4, 7, 18, 0.58);
       backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%; max-width: 380px; background: #101733;
       border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 18px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.55);
     }
     .modal h2 { font-size: 17px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
     .close-x { background: none; border: none; color: #9aa7c7; font-size: 20px; cursor: pointer; }
@@ -180,7 +179,7 @@
   </div>
 
   <div class="controls-rail">
-    <button class="rail-btn active" id="btn-rain" title="Yağış">🌧️</button>
+    <button class="rail-btn" id="btn-rain" title="Yağış">🌧️</button>
     <button class="rail-btn" id="btn-autorotate" title="Avto-Kamera">🔄</button>
     <button class="rail-btn" id="btn-record" title="Çəkiliş Modu">🎥</button>
   </div>
@@ -314,8 +313,10 @@
     const container = document.getElementById('canvas-container');
     const labelsContainer = document.getElementById('labels-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1433);
-    scene.fog = new THREE.FogExp2(0x0b1433, 0.011);
+
+    // Günəşli açıq səma və yüngül duman
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.FogExp2(0xc7e9ff, 0.0045);
 
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 300);
     camera.position.set(28, 22, 34);
@@ -323,6 +324,8 @@
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -330,16 +333,33 @@
     controls.maxPolarAngle = Math.PI / 2.15;
     controls.autoRotateSpeed = 2.4;
 
-    scene.add(new THREE.AmbientLight(0x88aaff, 0.55));
-    const moonLight = new THREE.DirectionalLight(0xcce0ff, 0.8);
-    moonLight.position.set(25, 45, 20);
-    scene.add(moonLight);
+    // Parlaq gündüz işıqları + Günəş
+    scene.add(new THREE.HemisphereLight(0xdef3ff, 0x6ea35a, 0.95));
+    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.35);
+    sunLight.position.set(40, 60, 28);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    scene.add(sunLight);
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.MeshStandardMaterial({ color: 0x162b1f, roughness: 0.9 }));
+    // Səmada görünən Günəş
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(4.5, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffe066 })
+    );
+    sunMesh.position.set(55, 58, -45);
+    scene.add(sunMesh);
+
+    // Yaşıl çəmən yer
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ color: 0x6ab04c, roughness: 0.9 })
+    );
     ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
     scene.add(ground);
 
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0x1c1f29, roughness: 0.85 });
+    // İşıqlı asfalt yollar
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.85 });
     const gridLines = [-36, -24, -12, 12, 24, 36];
     gridLines.forEach(pos => {
       const rx = new THREE.Mesh(new THREE.PlaneGeometry(120, 3.2), roadMat);
@@ -348,31 +368,47 @@
       rz.rotation.x = -Math.PI / 2; rz.position.set(pos, 0.02, 0); scene.add(rz);
     });
 
-    const plaza = new THREE.Mesh(new THREE.BoxGeometry(20, 0.15, 20), new THREE.MeshStandardMaterial({ color: 0x2a3147 }));
+    // Açıq rəngli meydan
+    const plaza = new THREE.Mesh(
+      new THREE.BoxGeometry(20, 0.15, 20),
+      new THREE.MeshStandardMaterial({ color: 0xe5dcc5, roughness: 0.75 })
+    );
     plaza.position.set(0, 0.075, 0);
+    plaza.receiveShadow = true;
     scene.add(plaza);
 
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xc2a57a, roughness: 0.85 });
+    // Qız Qalası
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd9bf91, roughness: 0.8 });
     const towerCyl = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, 7.2, 18), stoneMat);
     towerCyl.position.set(-4.5, 3.75, 3.5);
+    towerCyl.castShadow = true;
     scene.add(towerCyl);
 
+    // Alov Qüllələri (gündüz mavi şüşəli)
     const flameMats = [];
     function createFlameTower(x, z, height, rotY, scaleX) {
-      const mat = new THREE.MeshStandardMaterial({ color: 0x162447, emissive: 0xff4500, emissiveIntensity: 0.65, metalness: 0.7 });
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x1e6091,
+        emissive: 0xff6b00,
+        emissiveIntensity: 0.18,
+        metalness: 0.65,
+        roughness: 0.25
+      });
       flameMats.push(mat);
       const geo = new THREE.CylinderGeometry(0.15, 1.9, height, 6);
       geo.scale(scaleX, 1, 0.65);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(x, height / 2 + 0.15, z);
       mesh.rotation.y = rotY;
+      mesh.castShadow = true;
       scene.add(mesh);
     }
     createFlameTower(3.2, -2.2, 18.5, 0.2, 1.25);
     createFlameTower(6.2, 0.8, 15.2, -0.5, 1.05);
     createFlameTower(0.8, -4.8, 13.8, 0.9, 1.0);
 
-    let rainEnabled = true;
+    // Yağış default olaraq sönülüdür (günəşli hava)
+    let rainEnabled = false;
     const rainCount = 900;
     const rainGeo = new THREE.BufferGeometry();
     const rainPos = new Float32Array(rainCount * 3);
@@ -382,7 +418,8 @@
       rainPos[i * 3 + 2] = (Math.random() - 0.5) * 90;
     }
     rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-    const rainSystem = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x99ccff, size: 0.35, transparent: true, opacity: 0.65 }));
+    const rainSystem = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x60a5fa, size: 0.35, transparent: true, opacity: 0.7 }));
+    rainSystem.visible = rainEnabled;
     scene.add(rainSystem);
 
     const slots = [];
@@ -397,7 +434,6 @@
     let houses = JSON.parse(localStorage.getItem('baku3d_houses') || '[]');
     const houseObjects = new Map();
 
-    // 360° Focus State
     let focusedHouseId = null;
     let camTransition = null;
 
@@ -457,17 +493,17 @@
       const group = new THREE.Group();
       let height = 3.6;
       if (h.type === 'house') {
-        const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 2.8), new THREE.MeshStandardMaterial({ color: 0xd9d2c5 }));
-        base.position.y = 0.9; group.add(base);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 2.8), new THREE.MeshStandardMaterial({ color: 0xfaf3e0 }));
+        base.position.y = 0.9; base.castShadow = true; group.add(base);
         const roof = new THREE.Mesh(new THREE.ConeGeometry(2.3, 1.4, 4), new THREE.MeshStandardMaterial({ color: h.color }));
-        roof.position.y = 2.5; roof.rotation.y = Math.PI / 4; group.add(roof);
+        roof.position.y = 2.5; roof.rotation.y = Math.PI / 4; roof.castShadow = true; group.add(roof);
       } else if (h.type === 'building') {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(2.9, 5.2, 2.9), new THREE.MeshStandardMaterial({ color: 0x3a4259 }));
-        body.position.y = 2.6; group.add(body);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.9, 5.2, 2.9), new THREE.MeshStandardMaterial({ color: h.color || 0x4f6d9a }));
+        body.position.y = 2.6; body.castShadow = true; group.add(body);
         height = 5.9;
       } else {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 9.2, 2.4), new THREE.MeshStandardMaterial({ color: h.color, emissive: h.color, emissiveIntensity: 0.25 }));
-        body.position.y = 4.6; group.add(body);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.4, 9.2, 2.4), new THREE.MeshStandardMaterial({ color: h.color, roughness: 0.35, metalness: 0.25 }));
+        body.position.y = 4.6; body.castShadow = true; group.add(body);
         height = 9.8;
       }
       group.position.set(h.x, 0, h.z);
@@ -598,7 +634,18 @@
     window.selectEditPlatform = p => { editPlatform = p; document.getElementById('edit-plat-ig').classList.toggle('selected', p === 'ig'); document.getElementById('edit-plat-tt').classList.toggle('selected', p === 'tt'); };
 
     document.getElementById('btn-open-add').onclick = () => { if (isAdmin) document.getElementById('add-modal').classList.add('open'); };
-    document.getElementById('btn-rain').onclick = e => { rainEnabled = !rainEnabled; rainSystem.visible = rainEnabled; e.currentTarget.classList.toggle('active', rainEnabled); };
+    document.getElementById('btn-rain').onclick = e => {
+      rainEnabled = !rainEnabled;
+      rainSystem.visible = rainEnabled;
+      e.currentTarget.classList.toggle('active', rainEnabled);
+      if (rainEnabled) {
+        scene.background.setHex(0x64748b);
+        scene.fog.color.setHex(0x64748b);
+      } else {
+        scene.background.setHex(0x87ceeb);
+        scene.fog.color.setHex(0xc7e9ff);
+      }
+    };
     document.getElementById('btn-autorotate').onclick = e => { controls.autoRotate = !controls.autoRotate; e.currentTarget.classList.toggle('active', controls.autoRotate); };
     document.getElementById('btn-record').onclick = () => document.body.classList.add('record-mode');
     document.getElementById('exit-record').onclick = () => document.body.classList.remove('record-mode');
@@ -619,8 +666,8 @@
 
       const t = time * 0.002;
       flameMats.forEach((mat, i) => {
-        mat.emissive.setHSL(0.03 + 0.04 * Math.sin(t + i * 1.4), 1.0, 0.5);
-        mat.emissiveIntensity = 0.55 + 0.35 * Math.sin(t * 1.3 + i);
+        mat.emissive.setHSL(0.05 + 0.02 * Math.sin(t + i * 1.4), 1.0, 0.5);
+        mat.emissiveIntensity = 0.14 + 0.08 * Math.sin(t * 1.3 + i);
       });
       if (rainEnabled) {
         const pos = rainGeo.attributes.position.array;
@@ -644,11 +691,5 @@
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    loadPublicHouses();
-    animate(0);
-  </script>
-</body>
-</html>
+      renderer.setSize
+      
